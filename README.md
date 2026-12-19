@@ -10,7 +10,7 @@ lit-window village, then land aligned on the airfield runway before time and
 fuel run out. Clean passes, speed and a gentle touchdown build the score and
 the final grade; terrain, a stall or an empty tank ends the flight.
 
-Entry for the [make.fun best flight game bounty](https://make.fun/c/best-flight-game-20261219-1200).
+Entry for the [make.fun best flight game bounty](https://make.fun/bounty/best-flight-game-20261219-1200).
 
 ## Play it
 
