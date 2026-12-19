@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpine Air Mail</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #111d31;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    color: #f4f6f2;
+    background: #111d31;
+    user-select: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  button {
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+
+  .screen.active { display: block; }
+
+  .eyebrow, .label, .tiny {
+    font-family: Arial, Helvetica, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 700;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    color: #a9e9e5;
+  }
+
+  .tiny {
+    font-size: 10px;
+    color: #a9bbca;
+  }
+
+  .label {
+    font-size: 10px;
+    color: #a7bac6;
+  }
+
+  .title-panel {
+    position: absolute;
+    top: 9%;
+    left: 5.5%;
+    width: min(480px, 40%);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 52px;
+    color: #d5eee9;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(190, 239, 231, .65);
+    border-radius: 50%;
+    color: #b9f4e9;
+    font-size: 16px;
+  }
+
+  h1 {
+    margin: 12px 0 18px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(50px, 6.8vw, 94px);
+    font-weight: 700;
+    line-height: .89;
+    letter-spacing: -.045em;
+    text-shadow: 0 4px 24px rgba(4, 15, 27, .35);
+  }
+
+  .title-sub {
+    margin: 0 0 31px;
+    color: #d9e7e4;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(17px, 1.8vw, 23px);
+  }
+
+  .primary {
+    min-width: 198px;
+    padding: 16px 22px;
+    background: #f1c77f;
+    color: #182a36;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    box-shadow: 0 8px 30px rgba(7, 17, 26, .2);
+    pointer-events: auto;
+  }
+
+  .primary:hover { background: #ffdda0; }
+  .primary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  .button-arrow {
+    float: right;
+    margin-left: 30px;
+    font-size: 16px;
+    line-height: 11px;
+  }
+
+  .title-controls {
+    margin-top: 52px;
+    max-width: 400px;
+    padding-top: 19px;
+    border-top: 1px solid rgba(213, 234, 229, .3);
+    color: #cfdddb;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .title-controls strong {
+    color: #f5f4e9;
+    font-weight: 700;
+  }
+
+  .title-bottom {
+    position: absolute;
+    left: 5.5%;
+    bottom: 34px;
+    color: #c2d3d2;
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .title-side {
+    position: absolute;
+    right: 4%;
+    bottom: 35px;
+    color: #d8e4df;
+    text-align: right;
+    font-size: 10px;
+    line-height: 1.7;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .hud-top {
+    position: absolute;
+    top: 28px;
+    left: 30px;
+    right: 30px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+  }
+
+  .glass {
+    background: rgba(14, 30, 43, .76);
+    border: 1px solid rgba(187, 224, 220, .23);
+    box-shadow: 0 8px 24px rgba(5, 15, 24, .15);
+  }
+
+  .mission {
+    width: 206px;
+    padding: 14px 16px 13px;
+  }
+
+  .mission .value {
+    margin-top: 5px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: .025em;
+  }
+
+  .mission .sub {
+    margin-top: 4px;
+    color: #b9d6d4;
+    font-size: 11px;
+  }
+
+  .gate-dots {
+    display: flex;
+    gap: 5px;
+    margin-top: 10px;
+  }
+
+  .gate-dots span {
+    width: 21px;
+    height: 3px;
+    background: rgba(190, 213, 212, .25);
+  }
+
+  .gate-dots span.done { background: #f4ca80; }
+  .gate-dots span.current { background: #98f0df; }
+
+  .compass {
+    width: 310px;
+    padding: 9px 15px 10px;
+    text-align: center;
+  }
+
+  .compass-line {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(214, 235, 230, .35);
+    color: #d8e8e4;
+    font-size: 10px;
+  }
+
+  .compass-line:before {
+    position: absolute;
+    top: -5px;
+    left: calc(50% - 4px);
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 6px solid #f4ce89;
+    content: '';
+  }
+
+  .heading-value {
+    margin-top: 5px;
+    color: #fff5dc;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .top-stats {
+    display: flex;
+    min-width: 236px;
+    padding: 13px 16px;
+    gap: 24px;
+  }
+
+  .stat-value {
+    margin-top: 5px;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value small {
+    font-size: 10px;
+    color: #bacbc9;
+  }
+
+  .hud-bottom {
+    position: absolute;
+    bottom: 28px;
+    left: 30px;
+    right: 30px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .telemetry {
+    display: flex;
+    gap: 24px;
+    padding: 14px 16px;
+    min-width: 310px;
+  }
+
+  .telemetry .stat-value { font-size: 19px; }
+
+  .meter {
+    width: 78px;
+    height: 4px;
+    margin-top: 8px;
+    background: rgba(212, 229, 224, .2);
+  }
+
+  .meter span {
+    display: block;
+    height: 100%;
+    width: 50%;
+    background: #a9e9d7;
+  }
+
+  .flight-hint {
+    padding: 10px 14px;
+    color: #dceae5;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .instruments {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 11px 15px;
+  }
+
+  .attitude {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    overflow: hidden;
+    border: 2px solid #b8d0cf;
+    border-radius: 50%;
+    background: #527a91;
+  }
+
+  .attitude-world {
+    position: absolute;
+    inset: -30%;
+    background: linear-gradient(to bottom, #709cad 0 49%, #c3d1c3 49% 51%, #695a4d 51% 100%);
+  }
+
+  .attitude:after {
+    position: absolute;
+    top: 31px;
+    left: 13px;
+    width: 38px;
+    height: 6px;
+    border-left: 2px solid #ffe6a7;
+    border-right: 2px solid #ffe6a7;
+    border-bottom: 2px solid #ffe6a7;
+    content: '';
+  }
+
+  .instrument-numbers { min-width: 86px; }
+  .instrument-numbers .stat-value { margin-bottom: 9px; font-size: 17px; }
+  .instrument-numbers .stat-value:last-child { margin-bottom: 0; }
+
+  .toast {
+    position: absolute;
+    top: 135px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    color: #f6e4b9;
+    background: rgba(16, 34, 42, .78);
+    border: 1px solid rgba(235, 213, 159, .35);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+
+  .toast.visible { opacity: 1; }
+
+  .result-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(8, 19, 31, .88), rgba(8, 19, 31, .35) 53%, rgba(8, 19, 31, .05));
+  }
+
+  .result-panel {
+    position: absolute;
+    left: 7%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(440px, 43%);
+    padding: 34px;
+    background: rgba(15, 31, 42, .86);
+    border: 1px solid rgba(203, 230, 220, .3);
+    box-shadow: 0 20px 80px rgba(0, 0, 0, .2);
+  }
+
+  .result-panel h2 {
+    margin: 15px 0 8px;
+    font: 700 clamp(38px, 4.5vw, 62px)/.95 Georgia, serif;
+    letter-spacing: -.035em;
+  }
+
+  .result-panel p {
+    color: #c3d4d0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 27px 0;
+    padding: 20px 0;
+    border-top: 1px solid rgba(203, 230, 220, .2);
+    border-bottom: 1px solid rgba(203, 230, 220, .2);
+  }
+
+  .result-stats .stat-value { font-size: 21px; }
+
+  .grade {
+    margin-top: 14px;
+    color: #f2cc8c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 800px) {
+    .title-panel { width: 58%; }
+    .brand { margin-bottom: 25px; }
+    .title-controls { margin-top: 28px; }
+    .compass { width: 190px; }
+    .top-stats { min-width: 160px; gap: 12px; }
+    .mission { width: 170px; }
+    .telemetry { min-width: 220px; gap: 12px; }
+    .flight-hint { display: none; }
+    .result-panel { width: 55%; }
+  }
+
+  @media (max-width: 600px) {
+    .title-panel { top: 6%; left: 6%; width: 75%; }
+    .title-controls { font-size: 10px; }
+    .title-side { display: none; }
+    .hud-top { top: 12px; left: 12px; right: 12px; }
+    .mission { width: 145px; padding: 9px; }
+    .mission .value { font-size: 15px; }
+    .compass { display: none; }
+    .top-stats { min-width: 0; padding: 9px; }
+    .stat-value { font-size: 15px; }
+    .hud-bottom { left: 12px; right: 12px; bottom: 12px; }
+    .telemetry { min-width: 0; padding: 9px; }
+    .telemetry .stat-value { font-size: 14px; }
+    .meter { width: 55px; }
+    .instruments { padding: 8px; gap: 8px; }
+    .attitude { width: 48px; height: 48px; }
+    .attitude:after { top: 21px; left: 8px; width: 28px; }
+    .instrument-numbers { min-width: 65px; }
+    .instrument-numbers .stat-value { font-size: 13px; }
+    .result-panel { left: 6%; width: 88%; padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="Alpine Air Mail flight view"></canvas>
+
+<div class="overlay">
+  <section id="title" class="screen active">
+    <div class="title-panel">
+      <div class="brand"><span class="brand-mark">✦</span> Alpine Air Mail <span style="opacity:.5">/</span> Flight Service</div>
+      <div class="eyebrow">A little journey through the mountains</div>
+      <h1>ALPINE<br>AIR MAIL</h1>
+      <p class="title-sub">Six beacons. One beautiful valley.</p>
+      <button class="primary start-button">Start flight <span class="button-arrow">→</span></button>
+      <div class="title-controls">
+        <div class="tiny" style="margin-bottom:6px">Your flight controls</div>
+        <strong>W / S</strong> pitch &nbsp; <strong>A / D</strong> bank &nbsp; <strong>Mouse</strong> steer<br>
+        <strong>Shift / Ctrl</strong> throttle &nbsp; <strong>Space</strong> airbrake<br>
+        <strong>Enter</strong> start / retry &nbsp; <strong>R</strong> restart
+      </div>
+    </div>
+    <div class="title-bottom">Evening dispatch &nbsp; • &nbsp; Alpine route 06</div>
+    <div class="title-side">The last light of day<br><strong>Somewhere in the Alps</strong></div>
+  </section>
+
+  <section id="flight" class="screen">
+    <div class="hud-top">
+      <div class="mission glass">
+        <div class="label">Alpine Air Mail / Route 06</div>
+        <div class="value" id="gateText">GATE 3 OF 6</div>
+        <div class="sub" id="objective">Follow the glowing beacons</div>
+        <div class="gate-dots" id="gateDots"></div>
+      </div>
+      <div class="compass glass">
+        <div class="label">Heading</div>
+        <div class="compass-line"><span>330</span><span>N</span><span>030</span><span>060</span><span>E</span></div>
+        <div class="heading-value" id="heading">038</div>
+      </div>
+      <div class="top-stats glass">
+        <div><div class="label">Score</div><div class="stat-value" id="score">03850</div></div>
+        <div><div class="label">Time</div><div class="stat-value" id="time">01:12</div></div>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <div class="hud-bottom">
+      <div class="telemetry glass">
+        <div>
+          <div class="label">Fuel</div>
+          <div class="stat-value"><span id="fuel">64</span><small> %</small></div>
+          <div class="meter"><span id="fuelBar"></span></div>
+        </div>
+        <div>
+          <div class="label">Throttle</div>
+          <div class="stat-value"><span id="throttle">72</span><small> %</small></div>
+          <div class="meter"><span id="throttleBar"></span></div>
+        </div>
+      </div>
+      <div class="flight-hint glass" id="flightHint">W / S pitch &nbsp; • &nbsp; A / D bank &nbsp; • &nbsp; Mouse steer</div>
+      <div class="instruments glass">
+        <div class="attitude"><div class="attitude-world" id="attitudeWorld"></div></div>
+        <div class="instrument-numbers">
+          <div class="label">Airspeed</div>
+          <div class="stat-value"><span id="airspeed">118</span> <small>KTS</small></div>
+          <div class="label">Altitude</div>
+          <div class="stat-value"><span id="altitude">6,840</span> <small>FT</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="win" class="screen">
+    <div class="result-shade"></div>
+    <div class="result-panel">
+      <div class="eyebrow">Mail delivered / Route 06</div>
+      <h2>DELIVERY<br>COMPLETE</h2>
+      <p>Welcome home. The valley is a little brighter because you made it.</p>
+      <div class="grade" id="winGrade">WELCOME HOME &nbsp; • &nbsp; EXCELLENT LANDING</div>
+      <div class="result-stats">
+        <div><div class="label">Final score</div><div class="stat-value" id="winScore">09450</div></div>
+        <div><div class="label">Time</div><div class="stat-value" id="winTime">02:46</div></div>
+        <div><div class="label">Beacons</div><div class="stat-value">6/6</div></div>
+      </div>
+      <button class="primary start-button">Fly again <span class="button-arrow">→</span></button>
+    </div>
+  </section>
+
+  <section id="loss" class="screen">
+    <div class="result-shade"></div>
+    <div class="result-panel">
+      <div class="eyebrow">Alpine Air Mail / Route 06</div>
+      <h2>FLIGHT<br>ENDED</h2>
+      <p id="lossReason">The mountains will be here when you're ready to try again.</p>
+      <div class="result-stats">
+        <div><div class="label">Score</div><div class="stat-value" id="lossScore">05800</div></div>
+        <div><div class="label">Time</div><div class="stat-value" id="lossTime">02:04</div></div>
+        <div><div class="label">Beacons</div><div class="stat-value" id="lossGates">4/6</div></div>
+      </div>
+      <button class="primary start-button">Try again <span class="button-arrow">→</span></button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('world');
+  const ctx = canvas.getContext('2d');
+  const screens = [...document.querySelectorAll('.screen')];
+  const $ = id => document.getElementById(id);
+  const keys = Object.create(null);
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, t) => lerp(a, b, t * t * (3 - 2 * t));
+  const fmtTime = t => {
+    t = Math.max(0, Math.floor(t));
+    return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  };
+  const fmtScore = n => String(Math.max(0, Math.round(n))).padStart(5, '0');
+  const hash = n => {
+    const x = Math.sin(n * 127.1 + 83.37) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
+  let width = 1280, height = 800, pixelRatio = 1;
+  let state = 'title';
+  let demo = false;
+  let game;
+  let lastTime = 0;
+  let ambientTime = 0;
+  let toastUntil = 0;
+  let mouseX = 0;
+  let mouseY = 0;
+  let mouseActive = false;
+
+  const gates = [
+    { z: 900, x: -55, y: 225 },
+    { z: 1800, x: 130, y: 245 },
+    { z: 2700, x: 45, y: 230 },
+    { z: 3600, x: -150, y: 255 },
+    { z: 4500, x: -65, y: 220 },
+    { z: 5400, x: 100, y: 230 }
+  ];
+  const runwayStart = 6400;
+  const runwayEnd = 7350;
+  const groundAltitude = 6500;
+  const maxTime = 240;
+
+  function riverX(z) {
+    return Math.sin(z / 1100) * 160 + Math.sin(z / 470) * 42;
+  }
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  }
+
+  function setScreen(name) {
+    state = name;
+    screens.forEach(s => s.classList.toggle('active', s.id === name));
+  }
+
+  function newGame() {
+    return {
+      x: 0,
+      y: 225,
+      z: 0,
+      vx: 0,
+      vy: 0,
+      bank: 0,
+      pitch: 0,
+      throttle: .72,
+      speed: 118,
+      fuel: 100,
+      elapsed: 0,
+      score: 0,
+      gate: 0,
+      passedAt: -100,
+      passedGate: null,
+      stall: 0,
+      landing: false,
+      heading: 38,
+      distance: 0
+    };
+  }
+
+  function start() {
+    game = newGame();
+    demo = false;
+    mouseActive = false;
+    mouseX = mouseY = 0;
+    Object.keys(keys).forEach(k => delete keys[k]);
+    setScreen('flight');
+    showToast('Deliver the mail through all six beacons');
+  }
+
+  function showToast(text, duration = 2.5) {
+    $('toast').textContent = text;
+    toastUntil = performance.now() + duration * 1000;
+    $('toast').classList.add('visible');
+  }
+
+  function endGame(won, reason, grade) {
+    if (state !== 'flight') return;
+    if (won) {
+      $('winScore').textContent = fmtScore(game.score);
+      $('winTime').textContent = fmtTime(game.elapsed);
+      $('winGrade').textContent = 'WELCOME HOME  •  ' + grade;
+      setScreen('win');
+    } else {
+      $('lossScore').textContent = fmtScore(game.score);
+      $('lossTime').textContent = fmtTime(game.elapsed);
+      $('lossGates').textContent = game.gate + '/6';
+      $('lossReason').textContent = reason;
+      setScreen('loss');
+    }
+  }
+
+  function update(dt) {
+    ambientTime += dt;
+    if (state !== 'flight' || demo) return;
+
+    game.elapsed += dt;
+    if (game.elapsed >= maxTime) {
+      endGame(false, 'The evening delivery window has closed. Give the route another try.');
+      return;
+    }
+
+    const k = keys;
+    if (k.Shift) game.throttle += dt * .24;
+    if (k.Control) game.throttle -= dt * .24;
+    game.throttle = clamp(game.throttle, .12, 1);
+    const brake = !!k[' '];
+    const targetSpeed = 48 + game.throttle * 98 - (brake ? 35 : 0);
+    game.speed += (targetSpeed - game.speed) * Math.min(1, dt * .8);
+    game.fuel -= dt * (.12 + game.throttle * .13);
+
+    if (game.fuel <= 0) {
+      game.fuel = 0;
+      endGame(false, 'Your fuel ran out above the valley.');
+      return;
+    }
+
+    const horizontal = (k.d ? 1 : 0) - (k.a ? 1 : 0) + (mouseActive ? mouseX * .7 : 0);
+    const vertical = (k.w ? 1 : 0) - (k.s ? 1 : 0) - (mouseActive ? mouseY * .55 : 0);
+    const desiredBank = clamp(horizontal, -1, 1) * .55;
+    const desiredPitch = clamp(vertical, -1, 1) * .28;
+    game.bank += (desiredBank - game.bank) * Math.min(1, dt * 2.8);
+    game.pitch += (desiredPitch - game.pitch) * Math.min(1, dt * 2.4);
+    game.vx += (game.bank * 125 - game.vx) * Math.min(1, dt * 1.3);
+    game.vy += (game.pitch * 115 - game.vy) * Math.min(1, dt * 1.5);
+    game.x += game.vx * dt;
+    game.y += game.vy * dt;
+    const oldZ = game.z;
+    game.z += game.speed * 1.32 * dt;
+    game.heading = (38 + game.bank * 42 + 360) % 360;
+
+    if (game.speed < 59) game.stall += dt;
+    else game.stall = Math.max(0, game.stall - dt * 2);
+    if (game.stall > 4) {
+      endGame(false, 'The aircraft stalled. Keep your airspeed up on the next flight.');
+      return;
+    }
+
+    if (Math.abs(game.x - riverX(game.z)) > 740 || game.y > 570) {
+      endGame(false, 'You flew beyond the safe valley route.');
+      return;
+    }
+
+    if (game.gate < gates.length) {
+      const gate = gates[game.gate];
+      if (oldZ < gate.z && game.z >= gate.z) {
+        const dx = game.x - gate.x;
+        const dy = game.y - gate.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance <= 95) {
+          const clean = distance < 42;
+          const points = clean ? 1000 : 650;
+          game.score += points;
+          game.passedGate = gate;
+          game.passedAt = game.elapsed;
+          game.gate++;
+          showToast(clean ? 'Clean pass  +1,000' : 'Beacon passed  +650');
+          if (game.gate === 6) showToast('All beacons complete  •  line up for the runway', 4);
+        } else {
+          endGame(false, 'You missed a beacon. Keep the glowing ring centered as you fly through.');
+          return;
+        }
+      }
+    }
+
+    if (game.y <= 24) {
+      const runwayX = riverX(6800);
+      const onRunway = game.z >= runwayStart && game.z <= runwayEnd &&
+        Math.abs(game.x - runwayX) < 95 && game.gate === 6;
+      if (onRunway) {
+        const good = Math.abs(game.bank) < .22 && Math.abs(game.x - runwayX) < 45 &&
+          game.speed >= 62 && game.speed <= 100 && game.vy > -34;
+        const safe = Math.abs(game.bank) < .42 && game.speed <= 120 && game.vy > -55;
+        if (safe) {
+          const bonus = good ? 3500 : 2000;
+          game.score += bonus + Math.max(0, Math.round((maxTime - game.elapsed) * 5));
+          endGame(true, '', good ? 'EXCELLENT LANDING' : 'SAFE LANDING');
+        } else {
+          endGame(false, 'The touchdown was too hard or misaligned. Approach gently and level your wings.');
+        }
+      } else {
+        endGame(false, 'The aircraft touched down outside the runway.');
+      }
+      return;
+    }
+
+    if (game.z > runwayEnd + 500) {
+      endGame(false, 'You flew past the runway. Line up and descend after the final beacon.');
+      return;
+    }
+    updateHud();
+  }
+
+  function updateHud() {
+    $('gateText').textContent = game.gate < 6 ? `GATE ${game.gate + 1} OF 6` : 'LAND AT RUNWAY';
+    $('objective').textContent = game.gate < 6 ? 'Follow the glowing beacons' : 'Align, slow down and descend';
+    $('gateDots').innerHTML = Array.from({ length: 6 }, (_, i) =>
+      `<span class="${i < game.gate ? 'done' : i === game.gate ? 'current' : ''}"></span>`
+    ).join('');
+    $('score').textContent = fmtScore(game.score);
+    $('time').textContent = fmtTime(game.elapsed);
+    $('fuel').textContent = Math.round(game.fuel);
+    $('throttle').textContent = Math.round(game.throttle * 100);
+    $('fuelBar').style.width = `${game.fuel}%`;
+    $('throttleBar').style.width = `${game.throttle * 100}%`;
+    $('airspeed').textContent = Math.round(game.speed);
+    $('altitude').textContent = Math.round((groundAltitude + game.y * 1.5) / 10) * 10
+      .toLocaleString;
+    $('altitude').textContent = (Math.round((groundAltitude + game.y * 1.5) / 10) * 10).toLocaleString('en-US');
+    $('heading').textContent = String(Math.round(game.heading)).padStart(3, '0');
+    $('attitudeWorld').style.transform =
+      `rotate(${-game.bank}rad) translateY(${game.pitch * 45}px)`;
+    $('flightHint').textContent = game.gate === 6
+      ? 'Runway ahead  •  S to descend  •  Ctrl / Space to slow'
+      : 'W / S pitch  •  A / D bank  •  Mouse steer';
+    if (performance.now() > toastUntil) $('toast').classList.remove('visible');
+  }
+
+  function polygon(points, color) {
+    if (!points.length) return;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function line(points, color, lineWidth = 1) {
+    if (!points.length) return;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    ctx.stroke();
+  }
+
+  function circle(x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
+  }
+
+  function drawSky(horizon) {
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, '#18273f');
+    sky.addColorStop(.42, '#526c80');
+    sky.addColorStop(.63, '#c08f86');
+    sky.addColorStop(.78, '#dcb494');
+    sky.addColorStop(1, '#243e48');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    const moonX = width * .76, moonY = height * .19;
+    const glow = ctx.createRadialGradient(moonX, moonY, 2, moonX, moonY, width * .085);
+    glow.addColorStop(0, 'rgba(255,240,207,.35)');
+    glow.addColorStop(1, 'rgba(255,240,207,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(moonX - width * .09, moonY - width * .09, width * .18, width * .18);
+    circle(moonX, moonY, Math.max(8, width * .012), '#f7e8ce');
+
+    for (let i = 0; i < 28; i++) {
+      const x = hash(i + 11) * width;
+      const y = hash(i + 90) * horizon * .62;
+      circle(x, y, hash(i + 25) * .8 + .35, `rgba(255,246,220,${.18 + hash(i + 2) * .4})`);
+    }
+
+    line([[0, horizon * .62], [width * .18, horizon * .59], [width * .33, horizon * .61]],
+      'rgba(255,218,194,.12)', 2);
+    line([[width * .58, horizon * .72], [width * .76, horizon * .69], [width, horizon * .7]],
+      'rgba(255,218,194,.11)', 2);
+  }
+
+  function mountains(horizon, cameraX) {
+    const offset = cameraX * .018;
+    const far = [
+      [-.1, .99], [.03, .79], [.1, .87], [.21, .54], [.27, .72],
+      [.36, .42], [.44, .73], [.52, .61], [.61, .79], [.71, .46],
+      [.78, .72], [.86, .39], [.94, .68], [1.08, .54]
+    ];
+    const near = [
+      [-.1, 1.05], [.02, .7], [.12, .85], [.22, .38], [.32, .76],
+      [.4, .87], [.49, 1.02], [.58, 1.02], [.66, .85], [.76, .69],
+      [.85, .3], [.96, .72], [1.1, .52]
+    ];
+    const base = height * .71;
+    const pts = far.map(([x, y]) => [x * width - offset * .5, horizon * y + height * .13]);
+    polygon([[0, base], ...pts, [width, base]], '#63798b');
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p = pts[i], prev = pts[i - 1], next = pts[i + 1];
+      if (p[1] < prev[1] && p[1] < next[1]) {
+        polygon([p, [lerp(p[0], prev[0], .34), lerp(p[1], prev[1], .34)],
+          [p[0] - 3, p[1] + height * .035],
+          [lerp(p[0], next[0], .34), lerp(p[1], next[1], .34)]], '#c1ced0');
+      }
+    }
+    const npts = near.map(([x, y]) => [x * width - offset, horizon * y + height * .12]);
+    polygon([[0, height * .83], ...npts, [width, height * .83]], '#334e60');
+    for (let i = 1; i < npts.length - 1; i++) {
+      const p = npts[i], prev = npts[i - 1], next = npts[i + 1];
+      if (p[1] < prev[1] && p[1] < next[1]) {
+        polygon([p, [lerp(p[0], prev[0], .36), lerp(p[1], prev[1], .36)],
+          [p[0] - width * .012, p[1] + height * .045],
+          [p[0] + width * .006, p[1] + height * .026],
+          [lerp(p[0], next[0], .36), lerp(p[1], next[1], .36)]], '#d7dcd8');
+        polygon([p, [p[0] + width * .025, p[1] + height * .1],
+          [lerp(p[0], next[0], .36), lerp(p[1], next[1], .36)]], '#aebfc5');
+      }
+    }
+  }
+
+  function makeCamera(g) {
+    const horizon = height * .47 + g.pitch * height * .38;
+    const focal = width * .72;
+    const cameraY = g.y + 70;
+    const cameraZ = g.z - 145;
+    return {
+      horizon, focal, x: g.x, y: cameraY, z: cameraZ,
+      project(x, y, z) {
+        const dz = z - cameraZ;
+        if (dz < 20) return null;
+        const scale = focal / dz;
+        return {
+          x: width / 2 + (x - g.x) * scale,
+          y: horizon + (cameraY - y) * scale,
+          s: scale,
+          dz
+        };
+      }
+    };
+  }
+
+  function groundStrip(cam, z0, z1, x0a, x0b, x1a, x1b, color) {
+    const a = cam.project(x0a, 0, z0), b = cam.project(x0b, 0, z0);
+    const c = cam.project(x1b, 0, z1), d = cam.project(x1a, 0, z1);
+    if (a && b && c && d) polygon([[a.x,a.y],[b.x,b.y],[c.x,c.y],[d.x,d.y]], color);
+  }
+
+  function drawGround(cam, g) {
+    const ground = ctx.createLinearGradient(0, cam.horizon, 0, height);
+    ground.addColorStop(0, '#536e69');
+    ground.addColorStop(.35, '#345456');
+    ground.addColorStop(1, '#152f39');
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, cam.horizon, width, height - cam.horizon);
+
+    for (let z = Math.floor((g.z + 80) / 130) * 130 + 2600; z >= g.z + 80; z -= 130) {
+      const next = z + 130;
+      const x0 = riverX(z), x1 = riverX(next);
+      groundStrip(cam, z, next, -1800, x0 - 115, -1800, x1 - 115,
+        Math.floor(z / 130) % 2 ? '#294a4c' : '#2c4e4d');
+      groundStrip(cam, z, next, x0 + 115, 1800, x1 + 115, 1800,
+        Math.floor(z / 130) % 2 ? '#304e4b' : '#34534e');
+      groundStrip(cam, z, next, x0 - 115, x0 + 115, x1 - 115, x1 + 115, '#678d96');
+      groundStrip(cam, z, next, x0 - 83, x0 - 68, x1 - 83, x1 - 68, 'rgba(213,214,192,.20)');
+      groundStrip(cam, z, next, x0 + 40, x0 + 48, x1 + 40, x1 + 48, 'rgba(218,220,204,.16)');
+    }
+  }
+
+  function drawRunway(cam, g) {
+    if (runwayEnd < g.z - 200 || runwayStart > g.z + 3000) return;
+    const rx = riverX(6800);
+    groundStrip(cam, runwayStart, runwayEnd, rx - 92, rx + 92, rx - 92, rx + 92, '#39464a');
+    groundStrip(cam, runwayStart, runwayEnd, rx - 90, rx - 86, rx - 90, rx - 86, '#d7d8c5');
+    groundStrip(cam, runwayStart, runwayEnd, rx + 86, rx + 90, rx + 86, rx + 90, '#d7d8c5');
+    for (let z = runwayStart + 100; z < runwayEnd - 40; z += 130) {
+      groundStrip(cam, z, z + 60, rx - 4, rx + 4, rx - 4, rx + 4, '#e6e5d3');
+    }
+    for (let i = -3; i <= 3; i++) {
+      if (i === 0) continue;
+      const x = rx + i * 20;
+      groundStrip(cam, runwayStart + 35, runwayStart + 105, x - 5, x + 5, x - 5, x + 5, '#e9e6d4');
+    }
+    for (let z = runwayStart; z <= runwayEnd; z += 150) {
+      for (const side of [-1, 1]) {
+        const p = cam.project(rx + side * 100, 3, z);
+        if (p && p.s < 2) circle(p.x, p.y, clamp(p.s * 3, 1, 4), '#f7d99a');
+      }
+    }
+  }
+
+  function tree(cam, x, z, size, seed) {
+    const p = cam.project(x, 0, z);
+    if (!p || p.s > 3 || p.x < -100 || p.x > width + 100 || p.y > height + 130) return;
+    const h = size * p.s;
+    if (h < 2) return;
+    ctx.fillStyle = '#473f3b';
+    ctx.fillRect(p.x - h * .035, p.y - h * .22, Math.max(1, h * .07), h * .22);
+    const dark = seed > .5 ? '#173b3a' : '#1c4140';
+    polygon([[p.x,p.y-h],[p.x-h*.24,p.y-h*.25],[p.x+h*.24,p.y-h*.25]], dark);
+    polygon([[p.x,p.y-h*.77],[p.x-h*.32,p.y-h*.1],[p.x+h*.32,p.y-h*.1]],
+      seed > .5 ? '#214b47' : '#254d48');
+    line([[p.x,p.y-h*.94],[p.x-h*.1,p.y-h*.67]], 'rgba(178,204,188,.22)', Math.max(.6, h * .014));
+  }
+
+  function house(cam, x, z, size, seed) {
+    const p = cam.project(x, 0, z);
+    if (!p || p.s > 2.5 || p.x < -100 || p.x > width + 100 || p.y > height + 100) return;
+    const w = size * p.s, h = w * .7;
+    if (w < 3) return;
+    polygon([[p.x-w*.5,p.y],[p.x+w*.5,p.y],[p.x+w*.5,p.y-h],[p.x-w*.5,p.y-h]],
+      seed > .5 ? '#d4c0a7' : '#adaca0');
+    polygon([[p.x-w*.62,p.y-h],[p.x,p.y-h-w*.37],[p.x+w*.62,p.y-h]], '#574d4d');
+    polygon([[p.x-w*.61,p.y-h],[p.x,p.y-h-w*.37],[p.x+w*.12,p.y-h-w*.32],
+      [p.x-w*.43,p.y-h]], 'rgba(222,219,205,.35)');
+    const ww = Math.max(1, w * .13), wh = Math.max(1, h * .25);
+    ctx.fillStyle = '#f6cb79';
+    ctx.fillRect(p.x-w*.31, p.y-h*.69, ww, wh);
+    ctx.fillRect(p.x+w*.14, p.y-h*.69, ww, wh);
+    if (w > 20) {
+      ctx.fillStyle = '#6e594b';
+      ctx.fillRect(p.x-w*.06,p.y-h*.4,w*.12,h*.4);
+    }
+  }
+
+  function drawScenery(cam, g) {
+    const objects = [];
+    const start = Math.floor((g.z + 100) / 140);
+    const end = Math.ceil((g.z + 2800) / 140);
+    for (let i = start; i <= end; i++) {
+      const z = i * 140;
+      for (let j = 0; j < 5; j++) {
+        const seed = i * 19 + j * 7;
+        const side = j % 2 ? 1 : -1;
+        const x = riverX(z) + side * (190 + hash(seed) * 650);
+        const zz = z + hash(seed + 8) * 120;
+        if (zz >= runwayStart - 150 && zz <= runwayEnd + 100 &&
+            Math.abs(x - riverX(6800)) < 180) continue;
+        objects.push({ z: zz, type: 'tree', x, size: 65 + hash(seed + 2) * 65, seed: hash(seed + 3) });
+      }
+      if ((i % 17 < 5 || i % 23 < 3) && z < runwayStart - 200) {
+        for (let j = 0; j < 2; j++) {
+          const seed = i * 31 + j * 13;
+          const x = riverX(z) + 220 + j * 90 + hash(seed) * 50;
+          objects.push({ z: z + j * 55, type: 'house', x, size: 68 + hash(seed + 4) * 26, seed: hash(seed) });
+        }
+      }
+    }
+    objects.sort((a,b) => b.z - a.z);
+    for (const o of objects) {
+      if (o.type === 'tree') tree(cam,o.x,o.z,o.size,o.seed);
+      else house(cam,o.x,o.z,o.size,o.seed);
+    }
+  }
+
+  function drawRing(cam, gate, alpha = 1, passed = false) {
+    const p = cam.project(gate.x, gate.y, gate.z);
+    if (!p || p.s > 4) return;
+    const r = clamp(95 * p.s, 3, height * .48);
+    if (p.x < -r * 2 || p.x > width + r * 2 || p.y < -r * 2 || p.y > height + r * 2) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = passed ? '#f0c981' : '#84ffdf';
+    ctx.shadowBlur = Math.min(30, r * .22);
+    ctx.strokeStyle = passed ? 'rgba(246,208,139,.65)' : 'rgba(141,255,220,.9)';
+    ctx.lineWidth = clamp(r * .065, 2, 9);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, TAU);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = passed ? '#ffe4b2' : '#e0fff2';
+    ctx.lineWidth = clamp(r * .018, 1, 3);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, TAU);
+    ctx.stroke();
+    if (!passed && r > 18) {
+      ctx.strokeStyle = '#d9fff2';
+      ctx.lineWidth = clamp(r * .035, 1.5, 4);
+      for (const side of [-1, 1]) {
+        const x = p.x + side * r * 1.27;
+        ctx.beginPath();
+        ctx.moveTo(x + side * r * .12, p.y - r * .14);
+        ctx.lineTo(x, p.y);
+        ctx.lineTo(x + side * r * .12, p.y + r * .14);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPlane(g, x, y, scale, bank) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(bank);
+    ctx.scale(scale, scale);
+
+    // Shadow on the valley floor gives the aircraft a sense of height.
+    ctx.save();
+    ctx.translate(22, 75);
+    ctx.scale(1, .28);
+    ctx.globalAlpha = .22;
+    ctx.fillStyle = '#061b23';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 112, 28, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    // Tailplane, wings, fuselage, cockpit and warm mail-service markings.
+    polygon([[-54,28],[-18,21],[0,25],[18,21],[54,28],[52,34],[10,36],[-10,36],[-52,34]], '#d9e0d9');
+    polygon([[-11,23],[0,-2],[11,23],[8,34],[-8,34]], '#e9ede3');
+    polygon([[-17,-1],[-126,14],[-132,22],[-16,17],[0,11],[16,17],[132,22],[126,14],[17,-1]], '#e8e8dc');
+    polygon([[-126,14],[-132,22],[-85,21],[-81,14]], '#bb6d4e');
+    polygon([[126,14],[132,22],[85,21],[81,14]], '#bb6d4e');
+    polygon([[-18,-2],[-13,-23],[-7,-36],[0,-41],[7,-36],[13,-23],[18,-2],[10,30],[0,39],[-10,30]], '#f2eee0');
+    polygon([[-11,-18],[-7,-31],[0,-35],[7,-31],[11,-18],[7,-9],[-7,-9]], '#4c6e77');
+    line([[-8,-20],[8,-20]], '#a5c9c7', 1.5);
+    polygon([[-9,6],[9,6],[8,13],[-8,13]], '#c77d58');
+    circle(0, 28, 3, '#e8be7a');
+    ctx.restore();
+  }
+
+  function renderScene(g, style) {
+    const cam = makeCamera(g);
+    drawSky(cam.horizon);
+    mountains(cam.horizon, g.x);
+    drawGround(cam, g);
+    drawRunway(cam, g);
+    drawScenery(cam, g);
+
+    if (g.passedGate && g.elapsed - g.passedAt < 4) {
+      drawRing(cam, g.passedGate, clamp(1 - (g.elapsed - g.passedAt) / 4, 0, 1), true);
+    }
+    if (g.gate < 6) drawRing(cam, gates[g.gate]);
+
+    const planeX = style === 'title' ? width * .72 : width * .5;
+    const planeY = style === 'title' ? height * .66 : height * .72;
+    const planeScale = Math.min(width / 1280, height / 800) * (style === 'title' ? 1.28 : 1.03);
+    drawPlane(g, planeX, planeY, planeScale, style === 'title' ? -.23 : -g.bank * .55);
+
+    const vignette = ctx.createRadialGradient(width*.5,height*.48,height*.15,width*.5,height*.5,width*.72);
+    vignette.addColorStop(0,'rgba(6,17,28,0)');
+    vignette.addColorStop(1,'rgba(6,17,28,.35)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0,0,width,height);
+  }
+
+  function demoGame(kind) {
+    const g = newGame();
+    if (kind === 'title') {
+      g.z = 2160; g.x = -40; g.y = 240; g.gate = 2; g.bank = .3; g.pitch = 0;
+    } else if (kind === 'flight') {
+      g.z = 2280; g.x = -5; g.y = 226.67; g.gate = 2;
+      g.bank = .26; g.pitch = .025; g.score = 3850; g.elapsed = 72;
+      g.fuel = 64; g.throttle = .72; g.speed = 118; g.heading = 38;
+      g.passedGate = { z: 2550, x: -290, y: 235 };
+      g.passedAt = 71;
+    } else if (kind === 'win') {
+      g.z = 6100; g.x = riverX(6800); g.y = 185; g.gate = 6; g.bank = -.1;
+    } else {
+      g.z = 3650; g.x = -90; g.y = 235; g.gate = 4; g.bank = .24;
+    }
+    return g;
+  }
+
+  function frame(now) {
+    const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
+    lastTime = now;
+    update(dt);
+    let view = game;
+    if (state === 'title') view = demoGame('title');
+    else if (state === 'win' && !demo) view = demoGame('win');
+    else if (state === 'loss' && !demo) view = demoGame('loss');
+    renderScene(view, state === 'title' ? 'title' : 'flight');
+    requestAnimationFrame(frame);
+  }
+
+  document.querySelectorAll('.start-button').forEach(button => button.addEventListener('click', start));
+  window.addEventListener('keydown', e => {
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Control'].includes(key)) e.preventDefault();
+    keys[key] = true;
+    if ((key === 'Enter' && state !== 'flight') || key === 'r') start();
+  });
+  window.addEventListener('keyup', e => {
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    keys[key] = false;
+  });
+  window.addEventListener('blur', () => {
+    Object.keys(keys).forEach(k => delete keys[k]);
+    mouseActive = false;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (state !== 'flight' || e.pointerType === 'touch') return;
+    mouseX = clamp((e.clientX / width - .5) * 2, -1, 1);
+    mouseY = clamp((e.clientY / height - .5) * 2, -1, 1);
+    mouseActive = true;
+  });
+  canvas.addEventListener('pointerleave', () => { mouseActive = false; });
+  window.addEventListener('resize', resize);
+
+  resize();
+  game = newGame();
+  const requested = new URLSearchParams(location.search).get('screen');
+  if (['title','flight','win','loss'].includes(requested)) {
+    demo = true;
+    game = demoGame(requested);
+    setScreen(requested);
+    if (requested === 'flight') updateHud();
+  } else {
+    setScreen('title');
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
